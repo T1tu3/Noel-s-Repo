@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter &amp; Verse Bookstore - Where Stories Come to Life</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #F0F4F8;
+            --surface: #FFFFFF;
+            --text: #2C3E50;
+            --primary: #5DADE2;
+            --secondary: #D5DBDB;
+            --font-family: 'Georgia', serif;
+            --font-size: 16;
+        }
+
+        .dark-mode {
+            --background: #1A2332;
+            --surface: #2C3E50;
+            --text: #ECF0F1;
+            --primary: #7DC8F0;
+            --secondary: #4A5F7F;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: var(--font-family), serif;
+            background-color: var(--background);
+            color: var(--text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--surface);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: calc(var(--font-size) * 1.5px);
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links button {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: calc(var(--font-size) * 1px);
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-family: var(--font-family), serif;
+        }
+
+        .nav-links button:hover {
+            color: var(--primary);
+        }
+
+        .nav-links button.active {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: calc(var(--font-size) * 1.5px);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: calc(var(--font-size) * 0.75px);
+            font-weight: bold;
+        }
+
+        .theme-toggle {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-family: var(--font-family), serif;
+            font-size: calc(var(--font-size) * 0.875px);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            width: 100%;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 15px;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .hero h1 {
+            font-size: calc(var(--font-size) * 2.5px);
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .hero p {
+            font-size: calc(var(--font-size) * 1.125px);
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .greeting {
+            font-size: calc(var(--font-size) * 1px);
+            color: white;
+            margin-top: 1rem;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background-color: var(--surface);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(93, 173, 226, 0.3);
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 300px;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .product-card h3 {
+            font-size: calc(var(--font-size) * 1.25px);
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .author {
+            font-size: calc(var(--font-size) * 0.875px);
+            color: var(--secondary);
+            font-style: italic;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-card p {
+            font-size: calc(var(--font-size) * 0.875px);
+            color: var(--text);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .price {
+            font-size: calc(var(--font-size) * 1.25px);
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: calc(var(--font-size) * 1px);
+            width: 100%;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-family: var(--font-family), serif;
+        }
+
+        .add-to-cart:hover {
+            background-color: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .add-to-cart:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* About Page */
+        .about-content {
+            background-color: var(--surface);
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .about-content h2 {
+            font-size: calc(var(--font-size) * 2px);
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .about-content p {
+            font-size: calc(var(--font-size) * 1px);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        /* Contact Page */
+        .contact-content {
+            background-color: var(--surface);
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact-content h2 {
+            font-size: calc(var(--font-size) * 2px);
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: calc(var(--font-size) * 1px);
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--secondary);
+            border-radius: 5px;
+            font-size: calc(var(--font-size) * 1px);
+            font-family: var(--font-family), serif;
+            background-color: var(--background);
+            color: var(--text);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .error-message {
+            color: #E74C3C;
+            font-size: calc(var(--font-size) * 0.875px);
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .submit-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: calc(var(--font-size) * 1px);
+            width: 100%;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-family: var(--font-family), serif;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background-color: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .submit-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            background-color: #27AE60;
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--surface);
+            padding: 2rem;
+            text-align: center;
+            margin-top: auto;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        footer p {
+            font-size: calc(var(--font-size) * 0.875px);
+            color: var(--text);
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Section Headers */
+        .section-header {
+            font-size: calc(var(--font-size) * 2px);
+            margin-bottom: 2rem;
+            color: var(--primary);
+            text-align: center;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-wrapper"><!-- Navigation -->
+   <nav role="navigation">
+    <div class="nav-content">
+     <div class="logo"><span>📚</span> <span id="businessName">Chapter &amp; Verse Bookstore</span>
+     </div>
+     <div class="nav-links"><button onclick="showPage('home')" class="nav-btn active" data-page="home">Home</button> <button onclick="showPage('products')" class="nav-btn" data-page="products">Products</button> <button onclick="showPage('about')" class="nav-btn" data-page="about">About</button> <button onclick="showPage('contact')" class="nav-btn" data-page="contact">Contact</button>
+      <div class="cart-icon" onclick="showPage('products')">
+       🛒 <span class="cart-count" id="cartCount">0</span>
+      </div><button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙 Dark Mode</button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main role="main"><!-- Home Page -->
+    <section id="home" class="page active">
+     <div class="hero">
+      <h1 id="heroTitle">Chapter &amp; Verse Bookstore</h1>
+      <p id="heroTagline">Where Stories Come to Life</p>
+      <div class="greeting" id="greeting"></div>
+     </div>
+     <h2 class="section-header">Featured Books</h2>
+     <div class="products-grid" id="featuredProducts"></div>
+    </section><!-- Products Page -->
+    <section id="products" class="page">
+     <h2 class="section-header">Our Collection</h2>
+     <div class="products-grid" id="allProducts"></div>
+    </section><!-- About Page -->
+    <section id="about" class="page">
+     <div class="about-content">
+      <h2 id="aboutTitle">Our Story</h2>
+      <p id="aboutText">We've been a haven for book lovers in our community for over 30 years. Founded in 1994, Chapter &amp; Verse Bookstore was born from a simple dream: to create a space where readers could discover new worlds, meet fascinating characters, and connect with fellow book enthusiasts.</p>
+      <p>Our carefully curated collection spans every genre imaginable - from timeless classics to contemporary bestsellers, from thrilling mysteries to heartwarming romances. We believe that every reader deserves to find their perfect book, and our knowledgeable staff is always ready to help you discover your next great read.</p>
+      <p>More than just a bookstore, we're a community hub where literary discussions flourish, book clubs meet, and new friendships are forged over shared love of stories. Thank you for being part of our story.</p>
+     </div>
+    </section><!-- Contact Page -->
+    <section id="contact" class="page">
+     <div class="contact-content">
+      <h2 id="contactTitle">Get In Touch</h2>
+      <form id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
+       <div class="form-group"><label for="contactName">Name</label> <input type="text" id="contactName" name="name" required> <span class="error-message" id="nameError">Please enter your name</span>
+       </div>
+       <div class="form-group"><label for="contactEmail">Email</label> <input type="email" id="contactEmail" name="email" required> <span class="error-message" id="emailError">Please enter a valid email address with @</span>
+       </div>
+       <div class="form-group"><label for="contactMessage">Message</label> <textarea id="contactMessage" name="message" required></textarea> <span class="error-message" id="messageError">Please enter a message</span>
+       </div><button type="submit" class="submit-btn" id="submitBtn">Send Message</button>
+       <div class="success-message" id="successMessage">
+        Thank you! Your message has been sent successfully.
+       </div>
+      </form>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer role="contentinfo">
+    <p>© 2024 <span id="footerName">Chapter &amp; Verse Bookstore</span>. All rights reserved. Made with 📖 and ❤️</p>
+   </footer>
+  </div>
+  <script>
+        const defaultConfig = {
+            business_name: "Chapter & Verse Bookstore",
+            tagline: "Where Stories Come to Life",
+            about_title: "Our Story",
+            about_text: "We've been a haven for book lovers in our community for over 30 years. Founded in 1994, Chapter & Verse Bookstore was born from a simple dream: to create a space where readers could discover new worlds, meet fascinating characters, and connect with fellow book enthusiasts.",
+            contact_title: "Get In Touch",
+            background_color: "#F0F4F8",
+            surface_color: "#FFFFFF",
+            text_color: "#2C3E50",
+            primary_color: "#5DADE2",
+            secondary_color: "#D5DBDB",
+            font_family: "Georgia",
+            font_size: 16
+        };
+
+        // Book data with SVG covers
+        const products = [
+            {
+                id: 1,
+                name: "The Midnight Library",
+                author: "Matt Haig",
+                price: "$16.99",
+                description: "A dazzling novel about all the choices that go into a life well lived.",
+                coverColor: "#2C3E50",
+                accentColor: "#E8B923"
+            },
+            {
+                id: 2,
+                name: "Where the Crawdads Sing",
+                author: "Delia Owens",
+                price: "$15.99",
+                description: "A haunting tale of nature, isolation, and resilience in the marshlands.",
+                coverColor: "#5DADE2",
+                accentColor: "#27AE60"
+            },
+            {
+                id: 3,
+                name: "Atomic Habits",
+                author: "James Clear",
+                price: "$18.99",
+                description: "An easy and proven way to build good habits and break bad ones.",
+                coverColor: "#E74C3C",
+                accentColor: "#F39C12"
+            },
+            {
+                id: 4,
+                name: "The Seven Husbands of Evelyn Hugo",
+                author: "Taylor Jenkins Reid",
+                price: "$14.99",
+                description: "A captivating novel about Hollywood glamour and hidden truths.",
+                coverColor: "#9B59B6",
+                accentColor: "#E8B923"
+            },
+            {
+                id: 5,
+                name: "Educated",
+                author: "Tara Westover",
+                price: "$17.99",
+                description: "A memoir about a young woman who leaves her survivalist family.",
+                coverColor: "#34495E",
+                accentColor: "#5DADE2"
+            },
+            {
+                id: 6,
+                name: "The Silent Patient",
+                author: "Alex Michaelides",
+                price: "$15.99",
+                description: "A shocking psychological thriller about a woman's act of violence.",
+                coverColor: "#16A085",
+                accentColor: "#F39C12"
+            },
+            {
+                id: 7,
+                name: "Project Hail Mary",
+                author: "Andy Weir",
+                price: "$19.99",
+                description: "A thrilling interstellar adventure from the author of The Martian.",
+                coverColor: "#2980B9",
+                accentColor: "#E74C3C"
+            },
+            {
+                id: 8,
+                name: "The Invisible Life of Addie LaRue",
+                author: "V.E. Schwab",
+                price: "$16.99",
+                description: "A magical story of a woman who makes a Faustian bargain.",
+                coverColor: "#8E44AD",
+                accentColor: "#ECF0F1"
+            },
+            {
+                id: 9,
+                name: "Circe",
+                author: "Madeline Miller",
+                price: "$17.99",
+                description: "A stunning reimagining of Greek mythology's most famous sorceress.",
+                coverColor: "#D35400",
+                accentColor: "#27AE60"
+            }
+        ];
+
+        let cartCount = 0;
+        let isDarkMode = false;
+
+        // SDK initialization
+        const dataHandler = {
+            onDataChanged(data) {
+                // This is a write-only contact form
+            }
+        };
+
+        async function initializeApp() {
+            // Initialize Data SDK
+            const initResult = await window.dataSdk.init(dataHandler);
+            if (!initResult.isOk) {
+                console.error("Failed to initialize data SDK");
+            }
+
+            // Initialize Element SDK
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        const businessName = config.business_name || defaultConfig.business_name;
+                        const tagline = config.tagline || defaultConfig.tagline;
+                        const aboutTitle = config.about_title || defaultConfig.about_title;
+                        const aboutText = config.about_text || defaultConfig.about_text;
+                        const contactTitle = config.contact_title || defaultConfig.contact_title;
+
+                        // Update text content
+                        document.getElementById('businessName').textContent = businessName;
+                        document.getElementById('heroTitle').textContent = businessName;
+                        document.getElementById('heroTagline').textContent = tagline;
+                        document.getElementById('aboutTitle').textContent = aboutTitle;
+                        document.getElementById('aboutText').textContent = aboutText;
+                        document.getElementById('contactTitle').textContent = contactTitle;
+                        document.getElementById('footerName').textContent = businessName;
+
+                        // Update colors
+                        const root = document.documentElement;
+                        root.style.setProperty('--background', config.background_color || defaultConfig.background_color);
+                        root.style.setProperty('--surface', config.surface_color || defaultConfig.surface_color);
+                        root.style.setProperty('--text', config.text_color || defaultConfig.text_color);
+                        root.style.setProperty('--primary', config.primary_color || defaultConfig.primary_color);
+                        root.style.setProperty('--secondary', config.secondary_color || defaultConfig.secondary_color);
+
+                        // Update font
+                        const customFont = config.font_family || defaultConfig.font_family;
+                        root.style.setProperty('--font-family', customFont);
+
+                        // Update font size
+                        const fontSize = config.font_size || defaultConfig.font_size;
+                        root.style.setProperty('--font-size', fontSize);
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.background_color || defaultConfig.background_color,
+                                set: (value) => {
+                                    config.background_color = value;
+                                    window.elementSdk.setConfig({ background_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.surface_color || defaultConfig.surface_color,
+                                set: (value) => {
+                                    config.surface_color = value;
+                                    window.elementSdk.setConfig({ surface_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    config.text_color = value;
+                                    window.elementSdk.setConfig({ text_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.primary_color || defaultConfig.primary_color,
+                                set: (value) => {
+                                    config.primary_color = value;
+                                    window.elementSdk.setConfig({ primary_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.secondary_color || defaultConfig.secondary_color,
+                                set: (value) => {
+                                    config.secondary_color = value;
+                                    window.elementSdk.setConfig({ secondary_color: value });
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: {
+                            get: () => config.font_family || defaultConfig.font_family,
+                            set: (value) => {
+                                config.font_family = value;
+                                window.elementSdk.setConfig({ font_family: value });
+                            }
+                        },
+                        fontSizeable: {
+                            get: () => config.font_size || defaultConfig.font_size,
+                            set: (value) => {
+                                config.font_size = value;
+                                window.elementSdk.setConfig({ font_size: value });
+                            }
+                        }
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["business_name", config.business_name || defaultConfig.business_name],
+                        ["tagline", config.tagline || defaultConfig.tagline],
+                        ["about_title", config.about_title || defaultConfig.about_title],
+                        ["about_text", config.about_text || defaultConfig.about_text],
+                        ["contact_title", config.contact_title || defaultConfig.contact_title]
+                    ])
+                });
+            }
+
+            // Initialize greeting and date
+            updateGreeting();
+            
+            // Render products
+            renderProducts();
+        }
+
+        // Create SVG book cover
+        function createBookCover(coverColor, accentColor, title) {
+            return `
+                <svg width="100%" height="100%" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Book background -->
+                    <rect width="200" height="300" fill="${coverColor}" rx="5"/>
+                    
+                    <!-- Decorative elements -->
+                    <rect x="10" y="10" width="180" height="280" fill="none" stroke="${accentColor}" stroke-width="2" rx="3"/>
+                    <rect x="20" y="20" width="160" height="260" fill="none" stroke="${accentColor}" stroke-width="1" opacity="0.5" rx="2"/>
+                    
+                    <!-- Book icon -->
+                    <circle cx="100" cy="120" r="40" fill="${accentColor}" opacity="0.2"/>
+                    <path d="M 80 110 Q 100 100 120 110 L 120 130 Q 100 120 80 130 Z" fill="${accentColor}"/>
+                    <line x1="100" y1="100" x2="100" y2="130" stroke="${coverColor}" stroke-width="2"/>
+                    
+                    <!-- Decorative lines at bottom -->
+                    <rect x="40" y="250" width="120" height="3" fill="${accentColor}"/>
+                    <rect x="60" y="260" width="80" height="2" fill="${accentColor}" opacity="0.7"/>
+                </svg>
+            `;
+        }
+
+        // Dynamic greeting and date
+        function updateGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
+            let greeting = "Good evening";
+            
+            if (hour < 12) {
+                greeting = "Good morning";
+            } else if (hour < 18) {
+                greeting = "Good afternoon";
+            }
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const date = now.toLocaleDateString('en-US', options);
+            
+            document.getElementById('greeting').textContent = `${greeting}! Today is ${date}`;
+        }
+
+        // Render products
+        function renderProducts() {
+            const featuredContainer = document.getElementById('featuredProducts');
+            const allContainer = document.getElementById('allProducts');
+            
+            // Show first 3 products on home page
+            featuredContainer.innerHTML = products.slice(0, 3).map(product => createProductCard(product)).join('');
+            
+            // Show all products on products page
+            allContainer.innerHTML = products.map(product => createProductCard(product)).join('');
+        }
+
+        function createProductCard(product) {
+            return `
+                <article class="product-card">
+                    <div class="book-cover">
+                        ${createBookCover(product.coverColor, product.accentColor, product.name)}
+                    </div>
+                    <h3>${product.name}</h3>
+                    <div class="author">by ${product.author}</div>
+                    <p>${product.description}</p>
+                    <div class="price">${product.price}</div>
+                    <button class="add-to-cart" onclick="addToCart(${product.id})">Add to Cart</button>
+                </article>
+            `;
+        }
+
+        // Add to cart functionality
+        function addToCart(productId) {
+            cartCount++;
+            document.getElementById('cartCount').textContent = cartCount;
+            
+            // Visual feedback
+            const cartIcon = document.querySelector('.cart-icon');
+            cartIcon.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                cartIcon.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Page navigation
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageName).classList.add('active');
+            
+            // Update active nav button
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.querySelector(`[data-page="${pageName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark-mode');
+            
+            const themeToggle = document.getElementById('themeToggle');
+            if (isDarkMode) {
+                themeToggle.textContent = '☀️ Light Mode';
+            } else {
+                themeToggle.textContent = '🌙 Dark Mode';
+            }
+        }
+
+        // Form validation and submission
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const form = document.getElementById('contactForm');
+            const name = document.getElementById('contactName').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const message = document.getElementById('contactMessage').value.trim();
+            
+            // Reset error messages
+            document.querySelectorAll('.error-message').forEach(msg => msg.classList.remove('show'));
+            
+            let isValid = true;
+            
+            // Validate name
+            if (name === '') {
+                document.getElementById('nameError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate email - must contain @
+            if (email === '' || !email.includes('@')) {
+                document.getElementById('emailError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate message
+            if (message === '') {
+                document.getElementById('messageError').classList.add('show');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            form.classList.add('loading');
+            
+            // Save to Data SDK
+            const contactData = {
+                id: Date.now().toString(),
+                name: name,
+                email: email,
+                message: message,
+                timestamp: new Date().toISOString()
+            };
+            
+            const result = await window.dataSdk.create(contactData);
+            
+            // Remove loading state
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send Message';
+            form.classList.remove('loading');
+            
+            if (result.isOk) {
+                // Show success message
+                document.getElementById('successMessage').classList.add('show');
+                form.reset();
+                
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    document.getElementById('successMessage').classList.remove('show');
+                }, 5000);
+            } else {
+                // Show error in a user-friendly way
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = 'background-color: #E74C3C; color: white; padding: 1rem; border-radius: 5px; margin-top: 1rem; text-align: center;';
+                errorDiv.textContent = 'Sorry, there was an error sending your message. Please try again.';
+                form.appendChild(errorDiv);
+                
+                setTimeout(() => errorDiv.remove(), 5000);
+            }
+        }
+
+        // Initialize app when ready
+        initializeApp();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b74357941eeb0f0',t:'MTc2NzI5MzQ5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
